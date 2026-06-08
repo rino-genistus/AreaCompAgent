@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Area Analytics Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ── Tokens ─────────────────────────────────── */
+    :root {
+      --bg:          #f4f6fb;
+      --surface:     #ffffff;
+      --surface-2:   #f9fafc;
+      --border:      #e4e8ef;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md:   0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-lg:   0 12px 40px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+
+      --primary:     #111e38;
+      --primary-mid: #1d3260;
+      --a1:          #3b82f6;
+      --a2:          #f97316;
+      --a1-soft:     #eff6ff;
+      --a2-soft:     #fff7ed;
+      --green:       #10b981;
+
+      --text-1:  #111827;
+      --text-2:  #4b5563;
+      --text-3:  #9ca3af;
+
+      --r-sm:  8px;
+      --r-md:  12px;
+      --r-lg:  16px;
+      --ease:  0.2s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ─────────────────────────────────── */
+    .header {
+      background: linear-gradient(135deg, #080f24 0%, #111e38 55%, #162342 100%);
+      height: 58px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.05), 0 4px 20px rgba(0,0,0,0.35);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-brand { display: flex; align-items: center; gap: 11px; }
+    .header-icon {
+      width: 30px; height: 30px;
+      background: rgba(59,130,246,0.18);
+      border: 1px solid rgba(59,130,246,0.35);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f1f5f9;
+      letter-spacing: -0.2px;
+    }
+    .header-status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px;
+      color: #6ee7b7;
+      font-weight: 500;
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(16,185,129,0.3);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    /* ── Layout ─────────────────────────────────── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+
+    /* ── Query Section ───────────────────────────── */
+    .query-section {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .query-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-3);
+      margin-bottom: 10px;
+    }
+    .query-form { display: flex; gap: 8px; }
+    .query-input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      color: var(--text-1);
+      background: var(--surface-2);
+      transition: border-color var(--ease), box-shadow var(--ease), background var(--ease);
+    }
+    .query-input:focus {
+      border-color: var(--a1);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+      background: white;
+    }
+    .query-btn {
+      padding: 10px 22px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--r-sm);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 7px;
+      transition: background var(--ease), transform 0.1s;
+      white-space: nowrap;
+    }
+    .query-btn:hover  { background: var(--primary-mid); }
+    .query-btn:active { transform: scale(0.97); }
+    .query-btn:disabled { background: var(--text-3); cursor: default; transform: none; }
+
+    .examples { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text-2);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background var(--ease), border-color var(--ease), color var(--ease);
+    }
+    .chip:hover { background: var(--a1-soft); border-color: #93c5fd; color: #1d4ed8; }
+
+    /* ── Loading Skeleton ────────────────────────── */
+    .loading { display: none; }
+    .skel-area-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .skel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .skel-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 22px 24px;
+      margin-bottom: 14px;
+    }
+    .skel {
+      background: linear-gradient(90deg, #edf0f7 25%, #e2e6ef 50%, #edf0f7 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .loading-msg {
+      text-align: center;
+      color: var(--text-3);
+      font-size: 12px;
+      padding: 6px 0 2px;
+    }
+
+    /* ── Error ───────────────────────────────────── */
+    .error-box {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: var(--r-md);
+      padding: 13px 18px;
+      color: #dc2626;
+      margin-bottom: 20px;
+      font-size: 13px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ── Results ─────────────────────────────────── */
+    .results { display: none; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .results.visible { animation: fadeUp 0.35s ease both; }
+
+    /* Insights banner */
+    .insights-banner {
+      background: linear-gradient(135deg, #080f24 0%, #111e38 60%, #162342 100%);
+      border-radius: var(--r-lg);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .insights-icon {
+      width: 34px; height: 34px; flex-shrink: 0;
+      background: rgba(59,130,246,0.2);
+      border: 1px solid rgba(59,130,246,0.3);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+    .insights-body { flex: 1; min-width: 0; }
+    .insights-label {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 5px;
+    }
+    .insights-text { font-size: 13px; line-height: 1.65; color: #c5d3e8; }
+
+    /* Meta line */
+    .meta-line {
+      font-size: 12px; color: var(--text-3);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .meta-line::before {
+      content: ''; width: 18px; height: 1px;
+      background: var(--border); flex-shrink: 0;
+    }
+
+    /* Area comparison cards */
+    .area-comparison {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .area-card {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: 26px 22px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .area-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .area-card.a1::after { background: var(--a1); }
+    .area-card.a2::after { background: var(--a2); }
+    .area-card.winner {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+    .winner-badge {
+      display: none;
+      position: absolute; top: 12px; right: 12px;
+      background: var(--green); color: white;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .area-card.winner .winner-badge { display: inline-block; }
+    .area-id-label {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--text-3); margin-bottom: 3px;
+    }
+    .area-name-label {
+      font-size: 14px; font-weight: 600;
+      color: var(--text-1); margin-bottom: 14px;
+    }
+    .area-total {
+      font-size: 58px; font-weight: 800;
+      line-height: 1; letter-spacing: -3px;
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .area-card.a1 .area-total { color: var(--a1); }
+    .area-card.a2 .area-total { color: var(--a2); }
+    .area-unit { font-size: 11px; color: var(--text-3); }
+    .vs-divider {
+      text-align: center;
+      font-size: 16px; font-weight: 800;
+      color: var(--border); letter-spacing: 1px;
+    }
+
+    /* Section wrapper + spacing */
+    .sections-wrapper > * + * { margin-top: 14px; }
+
+    /* Section card */
+    .section-card {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .section-card.priority {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 1px #93c5fd, var(--shadow-md);
+    }
+    .section-header {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--text-2);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sec-bar {
+      width: 3px; height: 12px;
+      border-radius: 2px;
+      background: var(--a1);
+      flex-shrink: 0;
+    }
+    .focus-tag {
+      display: none;
+      font-size: 10px; font-weight: 600;
+      color: #3b82f6;
+      background: var(--a1-soft);
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 10px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .section-card.priority .focus-tag { display: inline-block; }
+
+    /* Two-column grid */
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Legend */
+    .legend { display: flex; gap: 12px; margin-bottom: 10px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-3); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+    /* Chart wrap */
+    .chart-wrap { position: relative; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: var(--surface-2);
+      padding: 8px 13px;
+      text-align: left;
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 9px 13px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 13px; color: var(--text-1);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface-2); }
+
+    .pill {
+      display: inline-flex; align-items: center;
+      padding: 2px 9px; border-radius: 20px;
+      font-size: 11px; font-weight: 700;
+    }
+    .pill.a1 { background: var(--a1-soft); color: #1d4ed8; }
+    .pill.a2 { background: var(--a2-soft); color: #c2410c; }
+
+    .bar-cell { display: flex; align-items: center; gap: 8px; }
+    .mini-bar { height: 5px; border-radius: 3px; min-width: 3px; }
+
+    @media (max-width: 768px) {
+      .header { padding: 0 20px; }
+      .container { padding: 18px 14px; }
+      .two-cols { grid-template-columns: 1fr; }
+      .area-comparison { grid-template-columns: 1fr; }
+      .vs-divider { display: none; }
+      .skel-area-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-icon">📊</div>
+    <h1>Area Analytics Agent</h1>
+  </div>
+  <div class="header-status">
+    <div class="status-dot"></div>
+    Online
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Query Section -->
+  <div class="query-section">
+    <div class="query-label">Ask about dispense performance</div>
+    <div class="query-form">
+      <input class="query-input" id="queryInput" type="text"
+             placeholder="e.g. Compare Area 1 vs Area 2 for January 2026"
+             autocomplete="off">
+      <button class="query-btn" id="queryBtn" onclick="runQuery()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Analyze
+      </button>
+    </div>
+    <div class="examples">
+      <span class="chip" onclick="pick(this)">Compare Area 1 vs Area 2 — Jan &amp; Feb 2026</span>
+      <span class="chip" onclick="pick(this)">Which region had the highest dispense volume?</span>
+      <span class="chip" onclick="pick(this)">Break down performance by territory</span>
+      <span class="chip" onclick="pick(this)">Which product performed best in each area?</span>
+      <span class="chip" onclick="pick(this)">Which pharmacy dispensed the most units?</span>
+      <span class="chip" onclick="pick(this)">Show monthly dispense trends across both areas</span>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox" role="alert"></div>
+
+  <!-- Loading Skeleton -->
+  <div class="loading" id="loading">
+    <div class="skel-area-grid">
+      <div class="skel-card">
+        <div class="skel" style="height:12px;width:35%;margin:0 auto 14px"></div>
+        <div class="skel" style="height:56px;width:55%;margin:0 auto 8px"></div>
+        <div class="skel" style="height:10px;width:45%;margin:0 auto"></div>
+      </div>
+      <div style="text-align:center">
+        <div class="skel" style="height:20px;width:36px;margin:0 auto;border-radius:12px"></div>
+      </div>
+      <div class="skel-card">
+        <div class="skel" style="height:12px;width:35%;margin:0 auto 14px"></div>
+        <div class="skel" style="height:56px;width:55%;margin:0 auto 8px"></div>
+        <div class="skel" style="height:10px;width:45%;margin:0 auto"></div>
+      </div>
+    </div>
+    <div class="skel-section">
+      <div class="skel" style="height:11px;width:130px;margin-bottom:14px"></div>
+      <div class="skel" style="height:180px;width:100%"></div>
+    </div>
+    <div class="skel-section">
+      <div class="skel" style="height:11px;width:110px;margin-bottom:14px"></div>
+      <div class="skel" style="height:130px;width:100%"></div>
+    </div>
+    <p class="loading-msg">Running analysis — this may take a few seconds…</p>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+
+    <!-- Insights Banner -->
+    <div class="insights-banner">
+      <div class="insights-icon">✦</div>
+      <div class="insights-body">
+        <div class="insights-label">Key Insights</div>
+        <div class="insights-text" id="insightsText"></div>
+      </div>
+    </div>
+
+    <!-- Meta line -->
+    <div class="meta-line" id="metaLine"></div>
+
+    <!-- Area Comparison -->
+    <div class="area-comparison">
+      <div class="area-card a1" id="cardA1">
+        <div class="winner-badge">Winner</div>
+        <div class="area-id-label">A1</div>
+        <div class="area-name-label">Area 1</div>
+        <div class="area-total" id="totalA1">0</div>
+        <div class="area-unit">total dispenses</div>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="area-card a2" id="cardA2">
+        <div class="winner-badge">Winner</div>
+        <div class="area-id-label">A2</div>
+        <div class="area-name-label">Area 2</div>
+        <div class="area-total" id="totalA2">0</div>
+        <div class="area-unit">total dispenses</div>
+      </div>
+    </div>
+
+    <!-- Dynamically reordered sections -->
+    <div class="sections-wrapper" id="sectionsWrapper">
+
+      <!-- Geography (Region + Territory) -->
+      <div data-section="geo">
+        <div class="two-cols">
+          <div class="section-card" id="regionCard">
+            <div class="section-header">
+              <div class="section-title"><div class="sec-bar"></div>Dispenses by Region</div>
+              <span class="focus-tag">Focus</span>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--a1)"></div>Area 1</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--a2)"></div>Area 2</div>
+            </div>
+            <div class="chart-wrap"><canvas id="regionChart"></canvas></div>
+          </div>
+          <div class="section-card" id="territoryCard">
+            <div class="section-header">
+              <div class="section-title"><div class="sec-bar"></div>Dispenses by Territory</div>
+              <span class="focus-tag">Focus</span>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--a1)"></div>Area 1</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--a2)"></div>Area 2</div>
+            </div>
+            <div class="chart-wrap"><canvas id="territoryChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Trend -->
+      <div data-section="trend">
+        <div class="section-card" id="trendCard">
+          <div class="section-header">
+            <div class="section-title"><div class="sec-bar"></div>Monthly Dispense Trend</div>
+            <span class="focus-tag">Focus</span>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--a1)"></div>Area 1</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--a2)"></div>Area 2</div>
+          </div>
+          <div class="chart-wrap" style="height:220px"><canvas id="trendChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Product -->
+      <div data-section="product">
+        <div class="section-card" id="productCard">
+          <div class="section-header">
+            <div class="section-title"><div class="sec-bar"></div>Product Performance by Area</div>
+            <span class="focus-tag">Focus</span>
+          </div>
+          <div class="chart-wrap" style="height:200px"><canvas id="productChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Pharmacy -->
+      <div data-section="pharmacy">
+        <div class="section-card" id="pharmacyCard">
+          <div class="section-header">
+            <div class="section-title"><div class="sec-bar"></div>Dispenses by Pharmacy</div>
+            <span class="focus-tag">Focus</span>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--a1)"></div>Area 1</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--a2)"></div>Area 2</div>
+          </div>
+          <div class="chart-wrap"><canvas id="pharmacyChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- HCP Table -->
+      <div data-section="hcp">
+        <div class="section-card" id="hcpCard">
+          <div class="section-header">
+            <div class="section-title"><div class="sec-bar"></div>Top HCPs by Dispense Volume</div>
+            <span class="focus-tag">Focus</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:38px">#</th>
+                <th>HCP Name</th>
+                <th>NPI</th>
+                <th>Area</th>
+                <th>Total Qty</th>
+              </tr>
+            </thead>
+            <tbody id="hcpBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /sections-wrapper -->
+  </div><!-- /results -->
+</div><!-- /container -->
+
+<script>
+  let charts = {};
+
+  /* ── Section ordering ───────────────────────────── */
+  const SECTION_ORDERS = {
+    pharmacy:  ['pharmacy', 'geo', 'product', 'trend', 'hcp'],
+    region:    ['geo', 'trend', 'product', 'pharmacy', 'hcp'],
+    territory: ['geo', 'trend', 'product', 'pharmacy', 'hcp'],
+    trend:     ['trend', 'geo', 'product', 'pharmacy', 'hcp'],
+    product:   ['product', 'geo', 'trend', 'pharmacy', 'hcp'],
+    hcp:       ['hcp', 'geo', 'trend', 'product', 'pharmacy'],
+    area:      ['geo', 'trend', 'product', 'pharmacy', 'hcp'],
+  };
+
+  function detectFocus(query) {
+    const q = query.toLowerCase();
+    if (/pharma|cvs|walgreen|rite.?aid|duane/.test(q))          return 'pharmacy';
+    if (/\bregion\b/.test(q))                                    return 'region';
+    if (/\bterritor/.test(q))                                    return 'territory';
+    if (/\bhcp\b|doctor|prescri|npi|physician/.test(q))          return 'hcp';
+    if (/\bproduct\b|\bdrug\b/.test(q))                          return 'product';
+    if (/month|trend|january|february|march|april|may|june|july|august|september|october|november|december|quarter|q[1-4]/.test(q)) return 'trend';
+    return 'area';
+  }
+
+  function reorderSections(query) {
+    const focus = detectFocus(query);
+    const order = SECTION_ORDERS[focus] || SECTION_ORDERS.area;
+    const wrapper = document.getElementById('sectionsWrapper');
+
+    wrapper.querySelectorAll('.section-card').forEach(c => c.classList.remove('priority'));
+
+    order.forEach(id => {
+      const el = wrapper.querySelector(`[data-section="${id}"]`);
+      if (el) wrapper.appendChild(el);
+    });
+
+    const firstEl = wrapper.querySelector(`[data-section="${order[0]}"]`);
+    if (firstEl) firstEl.querySelectorAll('.section-card').forEach(c => c.classList.add('priority'));
+  }
+
+  /* ── UI helpers ─────────────────────────────────── */
+  function pick(el) {
+    document.getElementById('queryInput').value = el.textContent.trim();
+  }
+
+  document.getElementById('queryInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runQuery();
+  });
+
+  function setUI(state, msg) {
+    document.getElementById('loading').style.display  = state === 'loading' ? 'block' : 'none';
+    document.getElementById('queryBtn').disabled      = state === 'loading';
+
+    const eb = document.getElementById('errorBox');
+    eb.style.display = state === 'error' ? 'flex' : 'none';
+    if (state === 'error') eb.textContent = '⚠  ' + msg;
+
+    const res = document.getElementById('results');
+    if (state === 'results') {
+      res.style.display = 'block';
+      res.classList.remove('visible');
+      void res.offsetWidth;
+      res.classList.add('visible');
+    } else {
+      res.style.display = 'none';
+      res.classList.remove('visible');
+    }
+  }
+
+  /* ── Count-up animation ─────────────────────────── */
+  function countUp(el, target, duration = 650) {
+    const start = performance.now();
+    function step(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(target * eased);
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ── Main fetch ─────────────────────────────────── */
+  async function runQuery() {
+    const q = document.getElementById('queryInput').value.trim();
+    if (!q) return;
+    setUI('loading');
+
+    try {
+      const res  = await fetch('/api/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q }),
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) { setUI('error', json.error || 'Unexpected error.'); return; }
+      render(json, q);
+      setUI('results');
+    } catch (err) {
+      setUI('error', 'Could not connect to the server: ' + err.message);
+    }
+  }
+
+  /* ── Render ─────────────────────────────────────── */
+  function render(json, query) {
+    const { data, insights, agent_message } = json;
+    if (!data || !Object.keys(data).length) {
+      setUI('error', 'No data returned. Try a different question.');
+      return;
+    }
+
+    document.getElementById('insightsText').textContent =
+      insights || agent_message || 'Analysis complete.';
+
+    const dr = data.date_range || {};
+    document.getElementById('metaLine').textContent = (dr.start && dr.end)
+      ? `Date range: ${dr.start} — ${dr.end}  ·  Total dispenses: ${data.total_dispenses ?? 0}`
+      : `Total dispenses: ${data.total_dispenses ?? 0}`;
+
+    const byArea = data.by_area || [];
+    const a1 = byArea.find(r => r.AreaID === 'A1') || { TotalQty: 0 };
+    const a2 = byArea.find(r => r.AreaID === 'A2') || { TotalQty: 0 };
+    countUp(document.getElementById('totalA1'), a1.TotalQty ?? 0);
+    countUp(document.getElementById('totalA2'), a2.TotalQty ?? 0);
+    document.getElementById('cardA1').classList.toggle('winner', a1.TotalQty > a2.TotalQty);
+    document.getElementById('cardA2').classList.toggle('winner', a2.TotalQty > a1.TotalQty);
+
+    renderBarH('regionChart',    data.by_region    || [], 'RegionName');
+    renderBarH('territoryChart', data.by_territory || [], 'TerritoryName');
+    renderTrendChart(data.by_month    || []);
+    renderProductChart(data.by_product || []);
+    renderBarH('pharmacyChart',  data.by_pharmacy  || [], 'PharmacyName');
+    renderHcp(data.by_hcp || []);
+    reorderSections(query || '');
+  }
+
+  /* ── Chart helpers ──────────────────────────────── */
+  function destroyChart(id) {
+    if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+  }
+
+  const FONT = { family: "'Inter', sans-serif" };
+
+  function renderBarH(canvasId, rows, labelKey) {
+    destroyChart(canvasId);
+    const sorted = [...rows].sort((a, b) => b.TotalQty - a.TotalQty);
+    const h = Math.max(200, sorted.length * 38);
+    const canvas = document.getElementById(canvasId);
+    canvas.parentElement.style.height = h + 'px';
+
+    charts[canvasId] = new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: sorted.map(r => r[labelKey]),
+        datasets: [{
+          data: sorted.map(r => r.TotalQty),
+          backgroundColor: sorted.map(r => r.AreaID === 'A1' ? 'rgba(59,130,246,0.75)' : 'rgba(249,115,22,0.75)'),
+          hoverBackgroundColor: sorted.map(r => r.AreaID === 'A1' ? '#3b82f6' : '#f97316'),
+          borderRadius: 5,
+          borderSkipped: false,
+        }],
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: '#f3f4f6' }, ticks: { font: { ...FONT, size: 11 }, color: '#9ca3af' } },
+          y: { grid: { display: false },   ticks: { font: { ...FONT, size: 12 }, color: '#4b5563' } },
+        },
+      },
+    });
+  }
+
+  function renderTrendChart(byMonth) {
+    destroyChart('trendChart');
+    const months = [...new Set(byMonth.map(r => r.YearMonth))].sort();
+    charts['trendChart'] = new Chart(document.getElementById('trendChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [
+          {
+            label: 'Area 1',
+            data: months.map(m => (byMonth.find(r => r.AreaID === 'A1' && r.YearMonth === m) || {}).TotalQty || 0),
+            borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.07)',
+            fill: true, tension: 0.4, pointRadius: 5, pointHoverRadius: 7,
+            pointBackgroundColor: '#3b82f6', borderWidth: 2,
+          },
+          {
+            label: 'Area 2',
+            data: months.map(m => (byMonth.find(r => r.AreaID === 'A2' && r.YearMonth === m) || {}).TotalQty || 0),
+            borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.07)',
+            fill: true, tension: 0.4, pointRadius: 5, pointHoverRadius: 7,
+            pointBackgroundColor: '#f97316', borderWidth: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { font: { ...FONT, size: 12 }, color: '#4b5563', boxWidth: 10, boxHeight: 10, padding: 14 },
+          },
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { ...FONT, size: 12 }, color: '#4b5563' } },
+          y: { grid: { color: '#f3f4f6' }, ticks: { font: { ...FONT, size: 11 }, color: '#9ca3af' }, beginAtZero: true },
+        },
+      },
+    });
+  }
+
+  function renderProductChart(byProduct) {
+    destroyChart('productChart');
+    const products = [...new Set(byProduct.map(r => r.ProductID))].sort((a, b) => a - b);
+    charts['productChart'] = new Chart(document.getElementById('productChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: products.map(p => `Product ${p}`),
+        datasets: [
+          {
+            label: 'Area 1',
+            data: products.map(p => (byProduct.find(r => r.AreaID === 'A1' && r.ProductID === p) || {}).TotalQty || 0),
+            backgroundColor: 'rgba(59,130,246,0.75)', hoverBackgroundColor: '#3b82f6',
+            borderRadius: 5,
+          },
+          {
+            label: 'Area 2',
+            data: products.map(p => (byProduct.find(r => r.AreaID === 'A2' && r.ProductID === p) || {}).TotalQty || 0),
+            backgroundColor: 'rgba(249,115,22,0.75)', hoverBackgroundColor: '#f97316',
+            borderRadius: 5,
+          },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { font: { ...FONT, size: 12 }, color: '#4b5563', boxWidth: 10, boxHeight: 10, padding: 14 },
+          },
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { ...FONT, size: 13 }, color: '#4b5563' } },
+          y: { grid: { color: '#f3f4f6' }, ticks: { font: { ...FONT, size: 11 }, color: '#9ca3af' } },
+        },
+      },
+    });
+  }
+
+  function renderHcp(byHcp) {
+    const tbody = document.getElementById('hcpBody');
+    tbody.innerHTML = '';
+    const maxQty = Math.max(...byHcp.map(r => r.TotalQty), 1);
+
+    byHcp.slice(0, 15).forEach((hcp, i) => {
+      const cls   = hcp.AreaID === 'A1' ? 'a1' : 'a2';
+      const color = hcp.AreaID === 'A1' ? '#3b82f6' : '#f97316';
+      const width = Math.max(4, Math.round((hcp.TotalQty / maxQty) * 80));
+
+      const tr = document.createElement('tr');
+
+      const tdRank = document.createElement('td');
+      tdRank.style.cssText = 'color:var(--text-3);font-size:12px;font-weight:600';
+      tdRank.textContent = i + 1;
+
+      const tdName = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.style.fontWeight = '600';
+      strong.textContent = `${hcp.FirstName} ${hcp.LastName}`;
+      tdName.appendChild(strong);
+
+      const tdNpi = document.createElement('td');
+      tdNpi.style.cssText = 'color:var(--text-3);font-size:12px;font-family:monospace';
+      tdNpi.textContent = hcp.HCP;
+
+      const tdArea = document.createElement('td');
+      const pill = document.createElement('span');
+      pill.className = `pill ${cls}`;
+      pill.textContent = hcp.AreaID;
+      tdArea.appendChild(pill);
+
+      const tdQty = document.createElement('td');
+      const barCell = document.createElement('div');
+      barCell.className = 'bar-cell';
+      const miniBar = document.createElement('div');
+      miniBar.className = 'mini-bar';
+      miniBar.style.cssText = `width:${width}px;background:${color}`;
+      const qtySpan = document.createElement('span');
+      qtySpan.style.fontWeight = '600';
+      qtySpan.textContent = hcp.TotalQty;
+      barCell.appendChild(miniBar);
+      barCell.appendChild(qtySpan);
+      tdQty.appendChild(barCell);
+
+      tr.append(tdRank, tdName, tdNpi, tdArea, tdQty);
+      tbody.appendChild(tr);
+    });
+  }
+</script>
+</body>
+</html>

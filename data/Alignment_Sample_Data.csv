@@ -1,0 +1,12 @@
+TABLE: Alignment,,,,,,
+ZipCode,TerritoryID,TerritoryName,RegionID,RegionName,AreaID,AreaName
+08852,T1,New Jersey,R1,Northeast,A1,Area 1
+07030,T1,New Jersey,R1,Northeast,A1,Area 1
+10001,T2,New York,R1,Northeast,A1,Area 1
+19103,T3,Philadelphia,R2,Mid-Atlantic,A1,Area 1
+02101,T4,Boston,R2,Mid-Atlantic,A1,Area 1
+30301,T5,Atlanta,R3,Southeast,A2,Area 2
+33101,T5,Atlanta,R3,Southeast,A2,Area 2
+77001,T6,Texas,R4,South Central,A2,Area 2
+75201,T6,Texas,R4,South Central,A2,Area 2
+90001,T7,California,R5,West,A2,Area 2

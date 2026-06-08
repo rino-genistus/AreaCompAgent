@@ -1,0 +1,5 @@
+anthropic
+ollama
+pandas
+python-dotenv
+flask

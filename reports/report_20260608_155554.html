@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Area Dispense Report</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; color: #222; }
+    h1 { color: #2c3e50; }
+    h2 { color: #34495e; margin-top: 30px; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 24px; }
+    th { background: #2c3e50; color: #fff; padding: 8px 12px; text-align: left; }
+    td { padding: 8px 12px; border-bottom: 1px solid #ddd; }
+    tr:hover td { background: #f5f5f5; }
+    .summary { background: #eaf4fb; border-left: 4px solid #2980b9; padding: 16px; margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+  <h1>Area Dispense Performance Report</h1>
+  <p><strong>Date range:</strong> 01/01/2026 — 02/26/2026
+     &nbsp;|&nbsp; <strong>Total dispenses:</strong> 52</p>
+
+  <div class="summary">
+    <h2 style="margin-top:0">Key Insights</h2>
+    <p>Area 1 won overall with 30 total dispenses compared to Area 2's 22, giving it an 8-unit margin advantage. The Northeast region (R1) was the top performer in Area 1 with 22 dispenses. ProductID 1 led all products with 28 total dispenses across both areas (Area 1: 18, Area 2: 10). Notable HCP outliers include Ruban Soundra who led with 8 dispenses and James Patel & Sarah Kim tied for second place at 7 dispenses each. The data covers the date range January 1 - February 26, 2026 (Jan-Feb 2026), showing monthly trends where Area 1 maintained consistent outperformance in both months: 19 vs 13 in January and 11 vs 9 in February.</p>
+  </div>
+
+  <h2>By Area</h2>
+  <table><tr><th>Area ID</th><th>Area Name</th><th>Total Qty</th></tr><tr><td>A1</td><td>Area 1</td><td>30</td></tr><tr><td>A2</td><td>Area 2</td><td>22</td></tr></table>
+
+  <h2>By Region</h2>
+  <table><tr><th>Area</th><th>Region</th><th>Total Qty</th></tr><tr><td>A1</td><td>Northeast</td><td>22</td></tr><tr><td>A2</td><td>Southeast</td><td>12</td></tr><tr><td>A1</td><td>Mid-Atlantic</td><td>8</td></tr><tr><td>A2</td><td>South Central</td><td>8</td></tr><tr><td>A2</td><td>West</td><td>2</td></tr></table>
+
+  <h2>By Territory</h2>
+  <table><tr><th>Area</th><th>Territory</th><th>Total Qty</th></tr><tr><td>A1</td><td>New Jersey</td><td>15</td></tr><tr><td>A2</td><td>Atlanta</td><td>12</td></tr><tr><td>A2</td><td>Texas</td><td>8</td></tr><tr><td>A1</td><td>New York</td><td>7</td></tr><tr><td>A1</td><td>Boston</td><td>5</td></tr><tr><td>A1</td><td>Philadelphia</td><td>3</td></tr><tr><td>A2</td><td>California</td><td>2</td></tr></table>
+
+  <h2>By HCP</h2>
+  <table><tr><th>Area</th><th>HCP Name</th><th>NPI</th><th>Total Qty</th></tr><tr><td>A1</td><td>Ruban Soundra</td><td>1609096213</td><td>8</td></tr><tr><td>A1</td><td>James Patel</td><td>1124488671</td><td>7</td></tr><tr><td>A1</td><td>Sarah Kim</td><td>1184619900</td><td>7</td></tr><tr><td>A2</td><td>David Martinez</td><td>1487756833</td><td>6</td></tr><tr><td>A2</td><td>Lisa Thompson</td><td>1598867944</td><td>6</td></tr><tr><td>A1</td><td>Priya Nguyen</td><td>1356594781</td><td>5</td></tr><tr><td>A2</td><td>Nina Garcia</td><td>1821089166</td><td>4</td></tr><tr><td>A2</td><td>Omar Williams</td><td>1710978055</td><td>4</td></tr><tr><td>A1</td><td>Michael Chen</td><td>1023014012</td><td>3</td></tr><tr><td>A2</td><td>Eric Johnson</td><td>1932190277</td><td>2</td></tr></table>
+
+  <h2>By Product</h2>
+  <table><tr><th>Area</th><th>Product ID</th><th>Total Qty</th></tr><tr><td>A1</td><td>1</td><td>18</td></tr><tr><td>A1</td><td>2</td><td>12</td></tr><tr><td>A2</td><td>2</td><td>12</td></tr><tr><td>A2</td><td>1</td><td>10</td></tr></table>
+
+  <h2>By Pharmacy</h2>
+  <table><tr><th>Area</th><th>Pharmacy</th><th>Total Qty</th></tr><tr><td>A1</td><td>CVS</td><td>14</td></tr><tr><td>A1</td><td>Walgreen</td><td>8</td></tr><tr><td>A2</td><td>Walgreen</td><td>7</td></tr><tr><td>A2</td><td>CVS</td><td>7</td></tr><tr><td>A1</td><td>Rite Aid</td><td>6</td></tr><tr><td>A2</td><td>Rite Aid</td><td>4</td></tr><tr><td>A2</td><td>Duane Reade</td><td>4</td></tr><tr><td>A1</td><td>Duane Reade</td><td>2</td></tr></table>
+
+  <h2>Monthly Trend</h2>
+  <table><tr><th>Area</th><th>Month</th><th>Total Qty</th></tr><tr><td>A1</td><td>2026-01</td><td>19</td></tr><tr><td>A2</td><td>2026-01</td><td>13</td></tr><tr><td>A1</td><td>2026-02</td><td>11</td></tr><tr><td>A2</td><td>2026-02</td><td>9</td></tr></table>
+</body>
+</html>
